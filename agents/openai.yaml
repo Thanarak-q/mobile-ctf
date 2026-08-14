@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile CTF"
+  short_description: "Analyze Android APKs for CTF flags"
+  default_prompt: "Use $mobile-ctf to analyze this authorized Android CTF APK and produce a verified flag or evidence-backed next steps."
