@@ -111,3 +111,59 @@ APK → recon → static analysis → hypothesis → targeted probe
 ```
 
 If static analysis finds no lead, run the normal app flow and use ADB/logcat/Frida to discover a dynamic path before updating the hypothesis.
+
+```mermaid
+flowchart TD
+    A["Start: ได้ APK"] --> B["Recon"]
+
+    B --> B1["AndroidManifest"]
+    B --> B2["APK Structure"]
+    B --> B3["Strings / Assets / Resources"]
+
+    B1 --> C["Static Analysis"]
+    B2 --> C
+    B3 --> C
+
+    C --> C1["JADX"]
+    C --> C2["apktool / Smali"]
+    C --> C3["Search: flag / secret / verify / decrypt / native"]
+
+    C1 --> D{"เจอ path น่าสงสัยไหม"}
+    C2 --> D
+    C3 --> D
+
+    D -- "ไม่เจอ" --> E["Runtime Analysis: Frida / ADB / logcat"]
+    D -- "เจอ" --> F["สร้าง Hypothesis"]
+
+    F --> G{"Path อยู่ตรงไหน"}
+
+    G -- "Java/Kotlin" --> H["Hook Method ด้วย Frida"]
+    G -- "JNI/Native" --> I["Ghidra / strings / JNI"]
+    G -- "Network/API" --> J["Burp / mitmproxy"]
+    G -- "Intent/Component" --> K["ADB / am start / Deep Link"]
+    G -- "Storage" --> L["SharedPreferences / SQLite / Files"]
+
+    H --> M["เก็บ Runtime Evidence"]
+    I --> M
+    J --> M
+    K --> M
+    L --> M
+    E --> M
+
+    M --> N{"Hypothesis ถูกไหม"}
+
+    N -- "ไม่" --> O["Update Hypothesis"]
+    O --> F
+
+    N -- "ใช่" --> P["Extract / Reconstruct Candidate Flag"]
+
+    P --> Q{"Verify ได้ไหม"}
+
+    Q -- "ไม่" --> O
+    Q -- "ใช่" --> R["FLAG FOUND"]
+
+    R --> S["เขียน Writeup"]
+    S --> T["Lessons Learned / Pattern"]
+```
+
+At any analysis node, use a companion CTF skill only when the evidence warrants its specialized technique; return its findings to this flow for hypothesis and flag verification.
