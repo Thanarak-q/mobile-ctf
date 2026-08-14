@@ -12,6 +12,7 @@ mobile-ctf/
 ├── agents/openai.yaml
 └── references/
     ├── android-ctf-playbook.md
+    ├── bounded-graph.md
     └── tool-checklist.md
 ```
 
@@ -128,9 +129,18 @@ flowchart TD
     C --> C2["apktool / Smali"]
     C --> C3["Search: flag / secret / verify / decrypt / native"]
 
-    C1 --> D{"เจอ path น่าสงสัยไหม"}
-    C2 --> D
-    C3 --> D
+    C1 --> V{"มี 2+ paths/artifacts ที่อิสระไหม"}
+    C2 --> V
+    C3 --> V
+
+    V -- "ไม่" --> D{"เจอ path น่าสงสัยไหม"}
+    V -- "ใช่" --> W1["Worker 1: Components / Deep Links"]
+    V -- "ใช่" --> W2["Worker 2: Native / JNI"]
+    V -- "ใช่" --> W3["Worker 3: Artifact / Network path"]
+    W1 --> X["Merge concise evidence"]
+    W2 --> X
+    W3 --> X
+    X --> D
 
     D -- "ไม่เจอ" --> E["Runtime Analysis: Frida / ADB / logcat"]
     D -- "เจอ" --> F["สร้าง Hypothesis"]
@@ -166,4 +176,4 @@ flowchart TD
     S --> T["Lessons Learned / Pattern"]
 ```
 
-At any analysis node, use a companion CTF skill only when the evidence warrants its specialized technique; return its findings to this flow for hypothesis and flag verification.
+Use subagents only at the graph decision in this flow: maximum three read-only workers, then merge concise evidence before creating or changing a hypothesis. At any node, select a companion CTF skill only when the evidence warrants it. See [bounded graph mode](references/bounded-graph.md) for worker limits and the evidence contract.

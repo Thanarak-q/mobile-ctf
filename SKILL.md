@@ -1,6 +1,6 @@
 ---
 name: mobile-ctf
-description: Analyze authorized Android mobile CTF challenges and APKs to locate, reconstruct, and verify flags. Use for APK reconnaissance, JADX/apktool/smali review, Frida or ADB runtime evidence, JNI/native reversing, API and deep-link testing, local-storage inspection, and concise CTF writeups. Selectively apply companion CTF skills for reverse engineering, crypto, web, pwn, forensics, and final writeups when evidence warrants them.
+description: Analyze authorized Android mobile CTF challenges and APKs to locate, reconstruct, and verify flags. Use for APK reconnaissance, JADX/apktool/smali review, Frida or ADB runtime evidence, JNI/native reversing, API and deep-link testing, local-storage inspection, and concise CTF writeups. Selectively apply companion CTF skills and a bounded evidence graph for independent reverse, crypto, web, pwn, or forensics paths when evidence warrants them.
 ---
 
 # Mobile CTF
@@ -19,6 +19,24 @@ Keep this skill as the primary Android investigation loop. Do not treat it as a 
 - Use `ctf-writeup` after the flag is verified when a standardized competition submission is needed.
 
 Skip a companion skill when the evidence does not require it. For example, an offline Java flag check normally stays within this skill; a native method with a custom cipher may route through `ctf-reverse` and then `ctf-crypto`.
+
+## Use bounded graph mode only when justified
+
+Default to one investigation loop: most APK paths are sequential because the next probe depends on the current hypothesis. Enter bounded graph mode only when recon identifies at least two independent paths or supplied artifacts, such as exported components plus a native library, or an APK plus a PCAP.
+
+Before fan-out, declare the worker input, expected evidence, stop condition, and a real dependency. Use at most three read-only discovery workers, concurrency three, two waves, and one retry per worker. Keep one merge owner; workers must not edit the same APK, hook script, or writeup.
+
+Use this compact worker return contract; store large decompilations, logs, and scripts as files and return paths rather than pasting them into context:
+
+```yaml
+claim: ""
+evidence: "command output, symbol, method, or file path"
+confidence: low|medium|high
+recommended_route: "mobile loop or named companion skill"
+next_probe: ""
+```
+
+Merge only evidence that changes the hypothesis. Run one focused execution loop after merging. Before declaring a flag, use a fresh verifier to reproduce the transformation or challenge success condition without relying on the discovery workers' prose. Read [references/bounded-graph.md](references/bounded-graph.md) when graph mode is justified.
 
 ## Start an evidence log
 
